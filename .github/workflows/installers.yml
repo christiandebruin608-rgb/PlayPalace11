@@ -150,6 +150,23 @@ jobs:
           Set-Location clients/desktop
           ./build.ps1
 
+      - name: Build updater executable
+        shell: pwsh
+        run: |
+          Set-Location clients/desktop
+          uv run --project $PWD pyinstaller -y --clean --onefile --noconsole --name PlayPalaceUpdater updater.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller updater build failed." }
+
+      - name: Zip client and updater
+        shell: pwsh
+        run: |
+          $dest = "packaging/installers/dist/windows/zip"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          $upd = "clients/desktop/dist/PlayPalaceUpdater.exe"
+          if (-not (Test-Path $upd)) { throw "Updater executable missing from build output." }
+          Copy-Item $upd $dest
+          Compress-Archive -Path "clients/desktop/dist/PlayPalace", "$dest/PlayPalaceUpdater.exe" -DestinationPath "$dest/playpalace-client.zip" -Force
+
       - name: Sync server dependencies
         shell: pwsh
         run: |
@@ -177,3 +194,9 @@ jobs:
         with:
           name: windows-msi
           path: packaging/installers/windows/wix/bin/**/*.msi
+
+      - name: Upload client zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: packaging/installers/dist/windows/zip

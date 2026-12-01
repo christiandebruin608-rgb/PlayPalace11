@@ -152,7 +152,17 @@ class ConfigManager:
 
     def _get_default_identities(self) -> Dict[str, Any]:
         """Get default identities structure."""
-        return Identities().model_dump()
+        identities = Identities().model_dump()
+        identities.setdefault("servers", {})
+        if not identities["servers"]:
+            identities["servers"]["family-hub"] = {
+                "server_id": "family-hub",
+                "name": "Family Hub",
+                "host": "wss://family-hub-7pfi.onrender.com",
+                "port": 443,
+                "notes": "Play Palace runs inside the Family Hub site",
+            }
+        return identities
 
     def _load_profiles(self) -> Dict[str, Any]:
         """Load option profiles from file (shareable, no credentials)."""
