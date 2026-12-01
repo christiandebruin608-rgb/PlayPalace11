@@ -13,7 +13,7 @@ dependencies = [
     "argon2-cffi>=23.1",
     "pydantic>=2.0",
     "pyperclip>=1.11.0",
-    "libsql-experimental>=0.0.55",
+    "libsql-experimental>=0.0.55; sys_platform != 'win32'",
 ]
 
 [project.optional-dependencies]
